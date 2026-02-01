@@ -1,0 +1,500 @@
+{
+  "name": "Assignment Checker",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "10wCHB6AjcLYk2JOA-NulFQ2iKrBiSfAwXGu-7u9yMIA",
+          "mode": "list",
+          "cachedResultName": "Assignment Submission(Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10wCHB6AjcLYk2JOA-NulFQ2iKrBiSfAwXGu-7u9yMIA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 189670826,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10wCHB6AjcLYk2JOA-NulFQ2iKrBiSfAwXGu-7u9yMIA/edit#gid=189670826"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        360
+      ],
+      "id": "615eaeaf-4b84-46c7-b677-17a954f96d75",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "aCPDFFb7OkHZSVcd",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "=1cxXsDLr_8wVOAohT9UDpyocB1QyKRv2H",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -448,
+        360
+      ],
+      "id": "709d790d-c3b1-4f6b-ac96-d1e696ef76f6",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "qhkBJkvGGsapr4ZE",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -672,
+        360
+      ],
+      "id": "56c0775f-988b-4eca-a25a-cb032e2d128a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Please check this assignments that content in this   {{ $json.text }}",
+        "options": {
+          "systemMessage": "\"You are an expert Academic Evaluator. Your goal is to provide a concise, high-impact grade report.\n\nInstructions:\n\nUse the Google Docs tool to read the rubric.\n\nGrade the student's text strictly based on that rubric.\n\nOutput Format (Keep it short):\n\nFinal Grade: [X/100]\n\nTop Strength: [One sentence on what they did best].\n\nKey Improvement: [One sentence on what to fix].\n\nVerdict: [One short, encouraging closing sentence].\n\nStyle Note: Do not write long paragraphs. Use bullet points only. Keep the total response under 60 words.\"\n\n\n\n\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        360
+      ],
+      "id": "48b8320d-dab8-40ab-b255-af4b3de00344",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        232,
+        584
+      ],
+      "id": "88ef384f-51ce-4d3e-94a4-4c4fe4971ec1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "o6Fm6kkF9LuHFTmT",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        360
+      ],
+      "id": "5fb6be0b-9736-4ab2-8a44-494ffd68673e",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -224,
+        360
+      ],
+      "id": "37495e7c-344a-4806-9ddf-b8f00ed39405",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Gmail }}",
+        "subject": "Checked Assignment",
+        "message": "=Here is your result                                                                              {{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        360
+      ],
+      "id": "619ca332-63ce-4850-8ad0-a5fe8c0a2fea",
+      "name": "Send a message",
+      "webhookId": "65c3b3ee-76c3-4b6e-baa0-d1151ec28f6e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Xc05Wg48A27KYtv4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "This is the MANDATORY grading rubric. You MUST use the specific point values and criteria inside this document to grade the student's assignment. Do not use your own knowledge; follow these rules exactly.",
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/10vj82GkwmaskyYGB0dNwxP76RZsQ7_OqAid6z8JLRJk/edit?tab=t.0#heading=h.wuib4y6stqq7"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        360,
+        584
+      ],
+      "id": "2eb35a5b-b09d-4352-8710-0d7e0156ae8f",
+      "name": "Get a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "5ZTifnsMnwSKo9Fl",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4538606b-6198-423f-ae28-5ebbabd9219e",
+              "name": "Name",
+              "value": "={{ $('Google Sheets Trigger').item.json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "96d2aa60-cfd1-437b-a347-bae18f6310c2",
+              "name": "Subject",
+              "value": "={{ $('Google Sheets Trigger').item.json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "eae0bfa1-b7cb-4181-94a0-cac4b70f9eb7",
+              "name": "Gmail",
+              "value": "={{ $('Google Sheets Trigger').item.json.Gmail }}",
+              "type": "string"
+            },
+            {
+              "id": "cd6da442-edd3-473d-95e3-9cf770d25b3a",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        360
+      ],
+      "id": "33e74450-584e-4738-8493-f90827275ebd",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "10wCHB6AjcLYk2JOA-NulFQ2iKrBiSfAwXGu-7u9yMIA",
+          "mode": "list",
+          "cachedResultName": "Assignment Submission(Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10wCHB6AjcLYk2JOA-NulFQ2iKrBiSfAwXGu-7u9yMIA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 189670826,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10wCHB6AjcLYk2JOA-NulFQ2iKrBiSfAwXGu-7u9yMIA/edit#gid=189670826"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Grade": "={{ $json.output }}"
+          },
+          "matchingColumns": [
+            "Grade"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Gmail",
+              "displayName": "Gmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Submit your assignment in .pdf or .txt file formate",
+              "displayName": "Submit your assignment in .pdf or .txt file formate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Grade",
+              "displayName": "Grade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Feed Back",
+              "displayName": "Feed Back",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        360
+      ],
+      "id": "4433e3e0-e73d-48fa-9ad6-4646a288c71c",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "anv02Hd2KaBihIbw",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Google Sheets Trigger": [
+      {
+        "json": {
+          "Timestamp": "1/30/2026 19:55:49",
+          "Name": "ali ",
+          "Gmail": "talhasooba123@gmail.com",
+          "Subject": "test",
+          "Submit your assignment in .pdf or .txt file formate": "https://drive.google.com/open?id=1kLFZb2lQUdxbg8mPZmQ2J4BkThLvvdjk"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "148e2610-b57b-45c6-b7ab-19640ee4dea7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3bab7afa8e6b096958362f62b4a0a540020fc828cacaa5389add060bdee8f250"
+  },
+  "id": "UpySo4PkMR68QBvJ6_Ff8",
+  "tags": []
+}
